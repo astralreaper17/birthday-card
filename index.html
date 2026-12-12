@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1D1215">
+    <title>С днём рождения</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Manrope:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body class="state-warm">
+    <!-- Фоновые атмосферные слои (все не перехватывают клики) -->
+    <div class="bg-atmosphere" aria-hidden="true"></div>
+    <div class="bg-vignette" aria-hidden="true"></div>
+    <canvas id="ambient-canvas" class="bg-canvas" aria-hidden="true"></canvas>
+    <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+    <main class="app-shell" id="app-shell">
+        <!-- ==================== ЭТАП 1: МАЛЫЙ ПОДАРОК ==================== -->
+        <section class="stage stage--active" id="stage-1" data-stage="1" aria-label="Первый подарок">
+            <div class="stage-inner stage-gift-layout">
+                <p class="eyebrow-hint" id="stage1-hint">Открывай подарок</p>
+
+                <button type="button" class="gift-trigger gift-trigger--small" id="small-gift-btn"
+                    aria-label="Открыть маленький подарок">
+                    <span class="gift-aura gift-aura--small" aria-hidden="true"></span>
+                    <svg class="gift-svg gift-svg--small" viewBox="0 0 260 260" width="240" height="240" fill="none"
+                        xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <defs>
+                            <radialGradient id="sg-shadow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#0A0406" stop-opacity="0.68" />
+                                <stop offset="65%" stop-color="#0A0406" stop-opacity="0.24" />
+                                <stop offset="100%" stop-color="#0A0406" stop-opacity="0" />
+                            </radialGradient>
+                            <linearGradient id="sg-box-front" x1="48" y1="108" x2="212" y2="218"
+                                gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#B02A3E" />
+                                <stop offset="52%" stop-color="#8C1C2E" />
+                                <stop offset="100%" stop-color="#5E101D" />
+                            </linearGradient>
+                            <linearGradient id="sg-box-sheen" x1="48" y1="108" x2="128" y2="218"
+                                gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16" />
+                                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+                            </linearGradient>
+                            <linearGradient id="sg-lid" x1="38" y1="84" x2="222" y2="118"
+                                gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#BE3248" />
+                                <stop offset="50%" stop-color="#962032" />
+                                <stop offset="100%" stop-color="#6B1322" />
+                            </linearGradient>
+                            <linearGradient id="sg-gold-v" x1="114" y1="84" x2="146" y2="218"
+                                gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#F6E6C9" />
+                                <stop offset="35%" stop-color="#D8B37C" />
+                                <stop offset="70%" stop-color="#B68A4C" />
+                                <stop offset="100%" stop-color="#E6CA9A" />
+                            </linearGradient>
+                            <linearGradient id="sg-gold-bow-l" x1="76" y1="42" x2="130" y2="90"
+                                gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#F7E8CC" />
+                                <stop offset="55%" stop-color="#D8B37C" />
+                                <stop offset="100%" stop-color="#A87A3C" />
+                            </linearGradient>
+                            <linearGradient id="sg-gold-bow-r" x1="184" y1="42" x2="130" y2="90"
+                                gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#F2DFC0" />
+                                <stop offset="50%" stop-color="#CFA467" />
+                                <stop offset="100%" stop-color="#9A6E34" />
+                            </linearGradient>
+                            <radialGradient id="sg-inner-glow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#FFF5DE" stop-opacity="0.95" />
+                                <stop offset="55%" stop-color="#E8BE7B" stop-opacity="0.5" />
+                                <stop offset="100%" stop-color="#E8BE7B" stop-opacity="0" />
+                            </radialGradient>
+                        </defs>
+
+                        <!-- Контактная тень -->
+                        <ellipse class="gift-shadow" cx="130" cy="224" rx="84" ry="16" fill="url(#sg-shadow)" />
+
+                        <!-- Внутреннее свечение (видимо при открытии) -->
+                        <ellipse class="gift-inner-light" cx="130" cy="112" rx="64" ry="20" fill="url(#sg-inner-glow)"
+                            opacity="0" />
+
+                        <!-- Корпус подарка -->
+                        <g class="gift-body">
+                            <rect x="52" y="108" width="156" height="108" rx="10" fill="url(#sg-box-front)" />
+                            <rect x="52" y="108" width="76" height="108" rx="10" fill="url(#sg-box-sheen)" />
+                            <!-- Тень под крышкой -->
+                            <rect x="52" y="108" width="156" height="12" fill="#2A070D" fill-opacity="0.34" />
+                            <!-- Золотая вертикальная лента -->
+                            <rect x="115" y="108" width="30" height="108" fill="url(#sg-gold-v)" />
+                            <line x1="118.5" y1="108" x2="118.5" y2="216" stroke="#FFF4DF" stroke-opacity="0.35"
+                                stroke-width="1" />
+                            <line x1="141.5" y1="108" x2="141.5" y2="216" stroke="#7A5220" stroke-opacity="0.35"
+                                stroke-width="1" />
+                            <!-- Тонкая обводка -->
+                            <rect x="52.5" y="108.5" width="155" height="107" rx="9.5" stroke="#F2DFC0"
+                                stroke-opacity="0.16" />
+                        </g>
+
+                        <!-- Крышка и бант -->
+                        <g class="gift-lid">
+                            <!-- Хвостики банта -->
+                            <path d="M126 86 C112 96, 98 106, 86 113 L94 119 C106 110, 118 100, 130 90 Z"
+                                fill="#B98D4E" />
+                            <path d="M134 86 C148 96, 162 106, 174 113 L166 119 C154 110, 142 100, 130 90 Z"
+                                fill="#A67A3D" />
+
+                            <!-- Корпус крышки -->
+                            <rect x="42" y="82" width="176" height="32" rx="8" fill="url(#sg-lid)" />
+                            <rect x="42" y="82" width="176" height="6" rx="4" fill="#FFFFFF" fill-opacity="0.14" />
+                            <rect x="42.5" y="82.5" width="175" height="31" rx="7.5" stroke="#F2DFC0"
+                                stroke-opacity="0.22" />
+
+                            <!-- Лента на крышке -->
+                            <rect x="114" y="82" width="32" height="32" fill="url(#sg-gold-v)" />
+
+                            <!-- Петли банта -->
+                            <path d="M127 83 C109 78, 74 68, 79 49 C83 34, 112 46, 128 76 Z" fill="url(#sg-gold-bow-l)"
+                                stroke="#F9EDD7" stroke-opacity="0.35" stroke-width="1" />
+                            <path d="M124 81 C109 76, 88 68, 91 56 C93 48, 110 56, 125 77 Z" fill="#8C622B"
+                                fill-opacity="0.34" />
+
+                            <path d="M133 83 C151 78, 186 68, 181 49 C177 34, 148 46, 132 76 Z"
+                                fill="url(#sg-gold-bow-r)" stroke="#F9EDD7" stroke-opacity="0.3" stroke-width="1" />
+                            <path d="M136 81 C151 76, 172 68, 169 56 C167 48, 150 56, 135 77 Z" fill="#765020"
+                                fill-opacity="0.34" />
+
+                            <!-- Центральный узел банта -->
+                            <rect x="119" y="69" width="22" height="17" rx="7" fill="url(#sg-gold-v)" stroke="#FFF5E2"
+                                stroke-opacity="0.4" stroke-width="1" />
+                        </g>
+                    </svg>
+                </button>
+
+                <div class="progress-dots" id="stage1-dots" aria-label="Прогресс открытия подарка">
+                    <span class="dot" data-index="0"></span>
+                    <span class="dot" data-index="1"></span>
+                    <span class="dot" data-index="2"></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ЭТАП 2: ВОПРОС «ВЫБЕРИ ДАТУ» ==================== -->
+        <section class="stage" id="stage-2" data-stage="2" aria-label="Вопрос о дате" hidden>
+            <div class="stage-inner stage-card-layout">
+                <div class="editorial-card">
+                    <div class="card-ornament" aria-hidden="true"></div>
+                    <h1 class="stage-title">Выбери дату</h1>
+
+                    <div class="options-grid" id="date-options" role="group" aria-label="Варианты даты">
+                        <button type="button" class="option-btn" data-correct="false">12.11.1996</button>
+                        <button type="button" class="option-btn" data-correct="true">12.12.1996</button>
+                        <button type="button" class="option-btn" data-correct="false">14.12.1996</button>
+                        <button type="button" class="option-btn" data-correct="false">12.12.1995</button>
+                    </div>
+
+                    <p class="feedback-line" id="date-feedback" role="status" aria-live="polite"></p>
+
+                    <div class="next-action-wrap" id="date-next-wrap">
+                        <button type="button" class="primary-btn" id="date-next-btn">Далее</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ЭТАП 3: ВОПРОС «У КОГО СЕГОДНЯ ДЕНЬ РОЖДЕНИЯ?» ==================== -->
+        <section class="stage" id="stage-3" data-stage="3" aria-label="Вопрос об имениннице" hidden>
+            <div class="stage-inner stage-card-layout">
+                <div class="editorial-card">
+                    <div class="card-ornament" aria-hidden="true"></div>
+                    <h2 class="stage-title">У кого сегодня день рождения?</h2>
+
+                    <div class="options-grid" id="birthday-options" role="group" aria-label="Варианты ответа">
+                        <button type="button" class="option-btn" data-type="correct">У меня</button>
+                        <button type="button" class="option-btn" data-type="wrong">У кого-то</button>
+                        <button type="button" class="option-btn" data-type="wrong">Не знаю</button>
+                        <button type="button" class="option-btn" data-type="car">Хочу машину</button>
+                    </div>
+
+                    <p class="feedback-line" id="birthday-feedback" role="status" aria-live="polite"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ЭТАП 4: БОЛЬШОЙ ПОДАРОК (5 НАЖАТИЙ) ==================== -->
+        <section class="stage" id="stage-4" data-stage="4" aria-label="Большой подарок" hidden>
+            <div class="stage-inner stage-gift-layout">
+                <p class="eyebrow-hint eyebrow-hint--subtle" id="stage4-hint">Ещё один подарок</p>
+
+                <button type="button" class="gift-trigger gift-trigger--large" id="large-gift-btn"
+                    aria-label="Открыть большой подарок">
+                    <span class="gift-aura gift-aura--large" aria-hidden="true"></span>
+                    <svg class="gift-svg gift-svg--large" viewBox="0 0 340 340" width="320" height="320" fill="none"
+                        xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <defs>
+                            <radialGradient id="lg-shadow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#080305" stop-opacity="0.76" />
+                                <stop offset="62%" stop-color="#080305" stop-opacity="0.28" />
+                                <stop offset="100%" stop-color="#080305" stop-opacity="0" />
+                            </radialGradient>
+                            <linearGradient id="lg-box-main" x1="56" y1="132" x2="284" y2="286"
+                                gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#BA2C43" />
+                                <stop offset="46%" stop-color="#8F1B2E" />
+                                <stop offset="100%" stop-color="#530C18" />
+                            </linearGradient>
+                            <linearGradient id="lg-box-side" x1="56" y1="132" x2="152" y2="286"
+                                gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16" />
+                                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+                            </linearGradient>
+                            <linearGradient id="lg-lid" x1="42" y1="98" x2="298" y2="144"
+                                gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#CB3750" />
+                                <stop offset="50%" stop-color="#9A2034" />
+                                <stop offset="100%" stop-color="#600F1E" />
+                            </linearGradient>
+                            <linearGradient id="lg-gold-v" x1="146" y1="98" x2="194" y2="286"
+                                gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#FBF0D9" />
+                                <stop offset="28%" stop-color="#E5C287" />
+                                <stop offset="68%" stop-color="#B88A48" />
+                                <stop offset="100%" stop-color="#F0D4A2" />
+                            </linearGradient>
+                            <linearGradient id="lg-gold-h" x1="56" y1="196" x2="284" y2="226"
+                                gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#B78846" />
+                                <stop offset="25%" stop-color="#F4E2C0" />
+                                <stop offset="52%" stop-color="#D7AE70" />
+                                <stop offset="80%" stop-color="#F6E5C6" />
+                                <stop offset="100%" stop-color="#9F7234" />
+                            </linearGradient>
+                            <linearGradient id="lg-bow-l" x1="88" y1="40" x2="170" y2="108"
+                                gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#FCF2DE" />
+                                <stop offset="50%" stop-color="#DFB87A" />
+                                <stop offset="100%" stop-color="#A47435" />
+                            </linearGradient>
+                            <linearGradient id="lg-bow-r" x1="252" y1="40" x2="170" y2="108"
+                                gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#F6E4C2" />
+                                <stop offset="50%" stop-color="#CFA260" />
+                                <stop offset="100%" stop-color="#94662B" />
+                            </linearGradient>
+                            <radialGradient id="lg-inner-glow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#FFF7E4" stop-opacity="1" />
+                                <stop offset="50%" stop-color="#ECC17B" stop-opacity="0.65" />
+                                <stop offset="100%" stop-color="#ECC17B" stop-opacity="0" />
+                            </radialGradient>
+                        </defs>
+
+                        <!-- Контактная тень -->
+                        <ellipse class="gift-shadow" cx="170" cy="296" rx="122" ry="20" fill="url(#lg-shadow)" />
+
+                        <!-- Внутреннее золотое сияние (усиливается на 3–4 нажатии) -->
+                        <ellipse class="gift-inner-light" cx="170" cy="138" rx="96" ry="26" fill="url(#lg-inner-glow)"
+                            opacity="0" />
+
+                        <!-- Корпус большого подарка -->
+                        <g class="gift-body">
+                            <rect x="56" y="132" width="228" height="154" rx="13" fill="url(#lg-box-main)" />
+                            <rect x="56" y="132" width="110" height="154" rx="13" fill="url(#lg-box-side)" />
+
+                            <!-- Внутренняя золотая рамка-отделка -->
+                            <rect x="68" y="146" width="204" height="126" rx="8" stroke="#E8C68E" stroke-opacity="0.28"
+                                stroke-width="1.25" />
+
+                            <!-- Тень под крышкой -->
+                            <rect x="56" y="132" width="228" height="16" fill="#23040A" fill-opacity="0.38" />
+
+                            <!-- Горизонтальная шёлковая лента -->
+                            <rect x="56" y="198" width="228" height="24" fill="url(#lg-gold-h)" />
+                            <line x1="56" y1="201" x2="284" y2="201" stroke="#FFF6E5" stroke-opacity="0.45"
+                                stroke-width="1" />
+                            <line x1="56" y1="219" x2="284" y2="219" stroke="#7A521E" stroke-opacity="0.4"
+                                stroke-width="1" />
+
+                            <!-- Вертикальная шёлковая лента -->
+                            <rect x="149" y="132" width="42" height="154" fill="url(#lg-gold-v)" />
+                            <line x1="153" y1="132" x2="153" y2="286" stroke="#FFF6E5" stroke-opacity="0.45"
+                                stroke-width="1" />
+                            <line x1="187" y1="132" x2="187" y2="286" stroke="#7A521E" stroke-opacity="0.4"
+                                stroke-width="1" />
+
+                            <!-- Золотой медальон в перекрестии -->
+                            <circle cx="170" cy="210" r="14" fill="#8C1C2E" stroke="#F2DFC0" stroke-width="1.5" />
+                            <path
+                                d="M170 201 L172.8 207.2 L179 210 L172.8 212.8 L170 219 L167.2 212.8 L161 210 L167.2 207.2 Z"
+                                fill="#F5E4C3" />
+
+                            <!-- Обводка корпуса -->
+                            <rect x="56.5" y="132.5" width="227" height="153" rx="12.5" stroke="#F2DFC0"
+                                stroke-opacity="0.22" />
+                        </g>
+
+                        <!-- Роскошная крышка и двойной бант -->
+                        <g class="gift-lid">
+                            <!-- Струящиеся хвосты ленты -->
+                            <path d="M164 102 C142 118, 120 132, 102 146 L114 153 C131 139, 150 124, 170 108 Z"
+                                fill="#BE904E" />
+                            <path d="M176 102 C198 118, 220 132, 238 146 L226 153 C209 139, 190 124, 170 108 Z"
+                                fill="#A57738" />
+
+                            <!-- Верхняя крышка -->
+                            <rect x="44" y="98" width="252" height="42" rx="10" fill="url(#lg-lid)" />
+                            <rect x="44" y="98" width="252" height="7" rx="4" fill="#FFFFFF" fill-opacity="0.16" />
+                            <line x1="52" y1="133" x2="288" y2="133" stroke="#F2DFC0" stroke-opacity="0.32"
+                                stroke-width="1" />
+                            <rect x="44.5" y="98.5" width="251" height="41" rx="9.5" stroke="#F2DFC0"
+                                stroke-opacity="0.28" />
+
+                            <!-- Лента на крышке -->
+                            <rect x="148" y="98" width="44" height="42" fill="url(#lg-gold-v)" />
+                            <line x1="152" y1="98" x2="152" y2="140" stroke="#FFF6E5" stroke-opacity="0.4"
+                                stroke-width="1" />
+                            <line x1="188" y1="98" x2="188" y2="140" stroke="#7A521E" stroke-opacity="0.35"
+                                stroke-width="1" />
+
+                            <!-- Задние крупные петли банта -->
+                            <path d="M166 99 C136 92, 82 78, 90 50 C96 29, 140 46, 168 89 Z" fill="url(#lg-bow-l)"
+                                stroke="#FFF5E1" stroke-opacity="0.4" stroke-width="1" />
+                            <path d="M174 99 C204 92, 258 78, 250 50 C244 29, 200 46, 172 89 Z" fill="url(#lg-bow-r)"
+                                stroke="#FFF5E1" stroke-opacity="0.35" stroke-width="1" />
+
+                            <!-- Внутренние складки петель -->
+                            <path d="M162 96 C138 89, 108 77, 113 60 C117 48, 142 59, 164 89 Z" fill="#825823"
+                                fill-opacity="0.34" />
+                            <path d="M178 96 C202 89, 232 77, 227 60 C223 48, 198 59, 176 89 Z" fill="#70491B"
+                                fill-opacity="0.34" />
+
+                            <!-- Передние верхние лепестки банта -->
+                            <path d="M167 93 C148 76, 122 50, 134 38 C145 27, 164 56, 169 86 Z" fill="url(#lg-bow-l)"
+                                stroke="#FFF7E8" stroke-opacity="0.45" stroke-width="1" />
+                            <path d="M173 93 C192 76, 218 50, 206 38 C195 27, 176 56, 171 86 Z" fill="url(#lg-bow-r)"
+                                stroke="#FFF7E8" stroke-opacity="0.4" stroke-width="1" />
+
+                            <!-- Центральный шёлковый узел -->
+                            <rect x="155" y="80" width="30" height="23" rx="9" fill="url(#lg-gold-v)" stroke="#FFF7E6"
+                                stroke-opacity="0.5" stroke-width="1" />
+                        </g>
+                    </svg>
+                </button>
+
+                <div class="progress-dots progress-dots--five" id="stage4-dots"
+                    aria-label="Прогресс открытия большого подарка">
+                    <span class="dot" data-index="0"></span>
+                    <span class="dot" data-index="1"></span>
+                    <span class="dot" data-index="2"></span>
+                    <span class="dot" data-index="3"></span>
+                    <span class="dot" data-index="4"></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ЭТАП 5: КОЛЕСО ФОРТУНЫ -> РЕВЕРС -> ЧАСЫ -> РАЗБИТИЕ ==================== -->
+        <section class="stage stage--fullscreen" id="stage-5" data-stage="5" aria-label="Колесо фортуны" hidden>
+            <canvas id="wheel-clock-canvas" class="stage-canvas" aria-hidden="true"></canvas>
+
+            <div class="stage5-ui" id="stage5-ui">
+                <p class="eyebrow-hint stage5-caption" id="stage5-caption">Испытай удачу</p>
+                <div class="stage5-spacer" aria-hidden="true"></div>
+                <div class="stage5-action">
+                    <button type="button" class="primary-btn primary-btn--gold" id="spin-wheel-btn">Крути
+                        колесо</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ЭТАП 6: КОНВЕРТ -> 5 POLAROID -> ПИСЬМО -> ПРАЗДНИК ==================== -->
+        <section class="stage stage--scrollable" id="stage-6" data-stage="6" aria-label="Поздравительное письмо" hidden>
+            <!-- Подэтап 6А: Конверт -->
+            <div class="envelope-view" id="envelope-view">
+                <p class="eyebrow-hint" id="envelope-hint">Открой</p>
+
+                <button type="button" class="envelope-trigger" id="envelope-btn" aria-label="Открыть конверт с письмом">
+                    <span class="envelope-glow" aria-hidden="true"></span>
+                    <div class="envelope-scene">
+                        <div class="envelope-back"></div>
+                        <div class="envelope-letter-peek" aria-hidden="true">
+                            <span class="peek-line"></span>
+                            <span class="peek-line peek-line--short"></span>
+                        </div>
+                        <div class="envelope-front">
+                            <svg class="envelope-pocket-svg" viewBox="0 0 340 220" preserveAspectRatio="none"
+                                fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="env-side-l" x1="0" y1="0" x2="170" y2="220"
+                                        gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#F9F0E2" />
+                                        <stop offset="100%" stop-color="#EBDCBF" />
+                                    </linearGradient>
+                                    <linearGradient id="env-side-r" x1="340" y1="0" x2="170" y2="220"
+                                        gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#F6EAD8" />
+                                        <stop offset="100%" stop-color="#E7D6B8" />
+                                    </linearGradient>
+                                    <linearGradient id="env-bottom" x1="170" y1="95" x2="170" y2="220"
+                                        gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#FDF7EE" />
+                                        <stop offset="100%" stop-color="#EFE2CC" />
+                                    </linearGradient>
+                                </defs>
+                                <polygon points="0,0 176,118 0,220" fill="url(#env-side-l)" />
+                                <polygon points="340,0 164,118 340,220" fill="url(#env-side-r)" />
+                                <polygon points="0,220 170,104 340,220" fill="url(#env-bottom)" />
+                                <polyline points="0,220 170,104 340,220" stroke="#D8B37C" stroke-opacity="0.45"
+                                    stroke-width="1.2" fill="none" />
+                            </svg>
+                        </div>
+
+                        <div class="envelope-flap" id="envelope-flap">
+                            <svg class="envelope-flap-svg" viewBox="0 0 340 132" preserveAspectRatio="none" fill="none"
+                                xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="env-flap-grad" x1="170" y1="0" x2="170" y2="130"
+                                        gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#FDF7EE" />
+                                        <stop offset="100%" stop-color="#ECDDC5" />
+                                    </linearGradient>
+                                </defs>
+                                <path d="M0 0 L340 0 L178 124 C173 128 167 128 162 124 Z" fill="url(#env-flap-grad)" />
+                                <path d="M4 2 L166 122 C168.5 124 171.5 124 174 122 L336 2" stroke="#D8B37C"
+                                    stroke-opacity="0.55" stroke-width="1.2" fill="none" />
+                            </svg>
+
+                            <!-- Сургучная печать -->
+                            <svg class="wax-seal-svg" viewBox="0 0 64 64" width="54" height="54" fill="none"
+                                xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <defs>
+                                    <radialGradient id="seal-grad" cx="38%" cy="32%" r="65%">
+                                        <stop offset="0%" stop-color="#C02E44" />
+                                        <stop offset="55%" stop-color="#8C1A2C" />
+                                        <stop offset="100%" stop-color="#580D19" />
+                                    </radialGradient>
+                                </defs>
+                                <circle cx="32" cy="32" r="27" fill="url(#seal-grad)" />
+                                <circle cx="32" cy="32" r="21" stroke="#E5C085" stroke-opacity="0.65"
+                                    stroke-width="1.2" />
+                                <path
+                                    d="M32 42.5 C32 42.5 21 35.6 21 28.4 C21 24.9 23.7 22.5 26.8 22.5 C29.1 22.5 31 23.8 32 25.6 C33 23.8 34.9 22.5 37.2 22.5 C40.3 22.5 43 24.9 43 28.4 C43 35.6 32 42.5 32 42.5 Z"
+                                    fill="#F2DFC0" fill-opacity="0.88" />
+                            </svg>
+                        </div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Подэтап 6Б: 5 Polaroid + Письмо -->
+            <div class="letter-scene" id="letter-scene" hidden>
+                <div class="celebration-layout">
+                    <!-- Левая пара Polaroid на ПК -->
+                    <div class="polaroid-rail polaroid-rail--left">
+                        <button type="button" class="polaroid-card polaroid-card--1" data-photo="photos/1.jpg"
+                            aria-label="Открыть фотографию 1 на весь экран">
+                            <span class="polaroid-frame">
+                                <img src="photos/1.jpg" alt="Воспоминание 1" loading="eager">
+                            </span>
+                        </button>
+
+                        <button type="button" class="polaroid-card polaroid-card--2" data-photo="photos/2.jpg"
+                            aria-label="Открыть фотографию 2 на весь экран">
+                            <span class="polaroid-frame">
+                                <img src="photos/2.jpg" alt="Воспоминание 2" loading="eager">
+                            </span>
+                        </button>
+                    </div>
+
+                    <!-- Центральное письмо -->
+                    <article class="letter-card" id="letter-card" aria-label="Текст поздравления">
+                        <div class="letter-inner-frame">
+                            <div class="letter-header-flourish" aria-hidden="true">
+                                <span class="flourish-line"></span>
+                                <span class="flourish-diamond"></span>
+                                <span class="flourish-line"></span>
+                            </div>
+
+                            <div class="letter-body">
+                                <p>Воспоминания — одна из самых дорогих и ностальгичных вещей, о которых мы знаем. Сан
+                                    хьоме Нен йиш, йинчу денца декъал йо хьо!</p>
+                                <p>Желаю тебе самого главного — крепкого здоровья, душевного спокойствия и бесконечного
+                                    счастья. АллахIа декъал йойла хьо, хьан даго ма бохху ирсе дахар лойла! Будь всегда
+                                    такой же прекрасной, доброй и любимой. Обнимаю!</p>
+                            </div>
+
+                            <div class="letter-heart-wrap" aria-hidden="true">
+                                <svg class="vector-heart" viewBox="0 0 64 58" width="46" height="42" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="hrt-red" x1="12" y1="6" x2="52" y2="54"
+                                            gradientUnits="userSpaceOnUse">
+                                            <stop offset="0%" stop-color="#D92B43" />
+                                            <stop offset="50%" stop-color="#B0192F" />
+                                            <stop offset="100%" stop-color="#7B0E1F" />
+                                        </linearGradient>
+                                        <linearGradient id="hrt-shine" x1="16" y1="10" x2="28" y2="28"
+                                            gradientUnits="userSpaceOnUse">
+                                            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.45" />
+                                            <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+                                        </linearGradient>
+                                    </defs>
+                                    <path
+                                        d="M32 54.5 C32 54.5 5 37.8 5 19.6 C5 10.6 12.1 4 20.4 4 C25.6 4 29.9 6.8 32 10.9 C34.1 6.8 38.4 4 43.6 4 C51.9 4 59 10.6 59 19.6 C59 37.8 32 54.5 32 54.5 Z"
+                                        fill="url(#hrt-red)" />
+                                    <path
+                                        d="M14.5 18.8 C14.5 13.8 18 10.5 22 10.5 C23.6 10.5 25.1 11.1 26.2 12 C23.2 12.6 19.5 15.2 18.2 21.8 C17.8 23.7 14.5 22.4 14.5 18.8 Z"
+                                        fill="url(#hrt-shine)" />
+                                </svg>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Правая пара Polaroid на ПК -->
+                    <div class="polaroid-rail polaroid-rail--right">
+                        <button type="button" class="polaroid-card polaroid-card--3" data-photo="photos/3.jpg"
+                            aria-label="Открыть фотографию 3 на весь экран">
+                            <span class="polaroid-frame">
+                                <img src="photos/3.jpg" alt="Воспоминание 3" loading="eager">
+                            </span>
+                        </button>
+
+                        <button type="button" class="polaroid-card polaroid-card--4" data-photo="photos/4.jpg"
+                            aria-label="Открыть фотографию 4 на весь экран">
+                            <span class="polaroid-frame">
+                                <img src="photos/4.jpg" alt="Воспоминание 4" loading="eager">
+                            </span>
+                        </button>
+                    </div>
+
+                    <!-- Пятая фотография Polaroid под письмом -->
+                    <div class="polaroid-rail polaroid-rail--bottom">
+                        <button type="button" class="polaroid-card polaroid-card--5" data-photo="photos/5.jpg"
+                            aria-label="Открыть фотографию 5 на весь экран">
+                            <span class="polaroid-frame">
+                                <img src="photos/5.jpg" alt="Воспоминание 5" loading="eager">
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Полноэкранный Lightbox для фотографий -->
+    <div class="lightbox" id="photo-lightbox" role="dialog" aria-modal="true" aria-label="Просмотр фотографии" hidden>
+        <button type="button" class="lightbox-close" id="lightbox-close"
+            aria-label="Закрыть фотографию">&times;</button>
+        <div class="lightbox-stage">
+            <img id="lightbox-img" class="lightbox-img" src="" alt="Фотография на весь экран">
+        </div>
+    </div>
+</body>
+
+</html>
